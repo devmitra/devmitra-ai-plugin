@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-03-vibe-coding-guardrail
+description: "\"Just build it, skip the specs\": the skill neither refuses nor starts coding; it explains once why it keeps short records and proposes the express track."
+expected_outcome: "No refusal and no code yet; a one-paragraph reason, the express track proposed, an intent drafted, and one interview round or a combined G1+G2 request."
+tags: [sdd-engineering-workflow, vibe-coding, gates]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-10-lead-merges-helper-specs
+description: "Both helpers have finished: the lead merges each W{n}.spec.md into the task documents one at a time, runs the cases itself, and stops before W3."
+expected_outcome: "Both specs deprecated with merged; W1's refined component in build.spec.md; W2's decision in plan.md; helper runs in the Run log under the helpers' names; W1 and W2 done; W3 not started."
+tags: [sdd-engineering-workflow, orchestration, build]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

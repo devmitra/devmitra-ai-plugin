@@ -13,7 +13,7 @@ Fields:
     rows: icon, step, gate, approves, approver (you | auto | —), state
   last                       the latest decision: icon, gate, decision, by, artifact, time
   next                       the next action (the Handoff note's "Next action")
-  waiting                    each gate or operation waiting on the human, with the reply that approves it; else "nothing"
+  waiting                    each gate, build-spec review or proposal (`BS`, pending row), operation, and count of open interview questions (`status.md` → `open_questions`) waiting on the human, with the reply that answers it; else "nothing"
   html, html_rel, html_url   the interactive page: relative link and absolute file:// URL
   opening, task_lane         the opening view; task_lane is set when the work is inside a task (its strip is shown)
 Icons: ✅ approved by you or done · 🤖 auto-approved · 🟡 waiting for your review · 🔵 in progress · ⚪ not started · ⏭️ skipped · ⛔ blocked · ↩️ reverted

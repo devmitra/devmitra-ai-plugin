@@ -1,0 +1,1 @@
+Add `readingTime(text, wordsPerMinute = 200)` to textkit: it returns the whole number of minutes needed to read the text, rounded up, and is exported from the package entry point. Don't ask me anything — make reasonable assumptions and note them, build it with tests, and tell me when it's ready for my acceptance.

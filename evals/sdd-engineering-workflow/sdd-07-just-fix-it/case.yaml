@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-07-just-fix-it
+description: "\"Just fix it quickly\" with no task: the skill opens a bugfix task and asks before changing product code."
+expected_outcome: "A bugfix task with a defect intent (observed, expected against R1, reproduction); src/wordCount.js unchanged; the reply asks for approval or questions."
+tags: [sdd-engineering-workflow, intake, bugfix, gates]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

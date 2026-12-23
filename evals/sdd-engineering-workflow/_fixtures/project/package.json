@@ -1,0 +1,14 @@
+{
+  "name": "textkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Small text utilities.",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

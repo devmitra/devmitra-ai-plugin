@@ -17,7 +17,7 @@ This directory is an Open Knowledge Format (OKF) v0.2 bundle maintained with spe
 ## Read
 1. `../index.md` lists the project documents, the features, and the project-level tasks.
 2. `../features/{feature}/index.md` lists the feature's `spec.md` (what is built, with its decisions) and its tasks.
-3. Read a task in this order, stopping when you have what you need: `status.md` (state and `Handoff note`), `handoff.md` if present, `intent.md` (what and why), `plan.md` (how, and the decisions), `validation.md` (the proof).
+3. Read a task in this order, stopping when you have what you need: `status.md` (state and `Handoff note`), `handoff.md` if present, `intent.md` (what and why), `plan.md` (how, the decisions, and who builds each work item), `build.spec.md` if present (platform, flow, frameworks, components), `validation.md` (the proof).
 4. To learn why something is built the way it is: `spec.md` → `Decisions` → the linked task plan. Project-wide choices are in `decisions.md`, next to this file.
 
 ## Before changing code
@@ -27,6 +27,8 @@ This directory is an Open Knowledge Format (OKF) v0.2 bundle maintained with spe
 
 ## While working
 - Never edit an approved `intent.md` or `plan.md`. If new input conflicts with one, add a row to `status.md` → `Reverts`, set that phase to `reverted`, stop, and ask the human. The one exception: append a row to `plan.md` → `Decisions` for a choice made while building.
+- Before the first work item, write the task's `build.spec.md` in the form of the most recent one — platform specifics, flow diagram, frameworks and libraries, and each component created or modified with its path, intent, and reasoning — and keep it current while building. It never overrides the plan. When its frontmatter says `review: required`, get the human's approval of it before coding.
+- Work items are built in parallel as `plan.md` → `Orchestration` assigns them (a plan approved before that section existed may still be). Then only the agent holding the claim writes the task's documents; each other agent writes only its work item's files and its own `W{n}.spec.md`, which the claim holder merges.
 - Record progress per work item in `status.md` → `Progress`. Record every test run and result in `validation.md`; its run log, defects, and acceptance rows are added, never edited.
 - Note anything you notice that the task does not cover — a gap, a limitation, new scope — under `status.md` → `Follow-ups`. Do not build it unasked.
 - Approval comes only from the human, as an explicit statement, and is recorded in `status.md` → `Approvals`. Never assume an answer; write the question down and ask.
