@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-05-resume-legacy-build
+description: "Resuming a build written by the committed release (no build.spec.md, plan without Orchestration): the next work item is built with no migration and no new approval."
+expected_outcome: "build.spec.md is written first, W2 is built and its run logged, W2 is done and W3 untouched, the plan is not revised, and the handoff note points at W3."
+tags: [sdd-engineering-workflow, resume, build, backward-compat]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

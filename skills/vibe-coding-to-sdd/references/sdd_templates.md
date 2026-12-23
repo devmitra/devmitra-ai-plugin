@@ -1,9 +1,9 @@
 # SDD templates
 
-Templates for the documents defined in [`sdd_contract.md`](sdd_contract.md). A skill that extends the workflow ships a byte-identical copy of this file. Replace `{placeholders}`; keep headings and their order; delete the `{guidance}` lines. Section markers: **(required)**; **(full)** = required on the `full` track, optional on `lite` and `express`; **(type: x)** = only for that task type; **(optional)** = write `n/a` when it does not apply.
+Templates for the documents defined in [`sdd_contract.md`](sdd_contract.md); a skill that extends the workflow ships a byte-identical copy of this file. Read only the template of the document you are writing. Replace `{placeholders}`; keep headings and their order; delete the `{guidance}` lines. Section markers: **(required)**; **(full)** = required on the `full` track, optional on `lite` and `express`; **(type: x)** = only for that task type; **(optional)** = write `n/a` when it does not apply.
 
 ## Index
-[Bundle index](#bundle-indexmd) · [Feature index](#feature-indexmd) · [log.md](#logmd) · [architecture.md](#projectarchitecturemd) · [decisions.md](#projectdecisionsmd) · [status.md](#statusmd) · [intent.md](#intentmd) · [plan.md](#planmd) · [validation.md](#validationmd) · [ux_design.md](#ux_designmd) · [handoff.md](#handoffmd) · [spec.md](#specmd)
+[Bundle index](#bundle-indexmd) · [Feature index](#feature-indexmd) · [log.md](#logmd) · [architecture.md](#projectarchitecturemd) · [decisions.md](#projectdecisionsmd) · [status.md](#statusmd) · [intent.md](#intentmd) · [plan.md](#planmd) · [validation.md](#validationmd) · [ux_design.md](#ux_designmd) · [build.spec.md](#buildspecmd) · [W{n}.spec.md](#wnspecmd) · [handoff.md](#handoffmd) · [spec.md](#specmd)
 
 ## Bundle `index.md`
 
@@ -139,7 +139,7 @@ git: { branch: {branch}, base: {commit}, head: {commit} }     # omit when no git
 ---
 # {task_id} — status
 
-[Intent](intent.md) · [Plan](plan.md) · [Validation](validation.md) · [UX design](ux_design.md) · [Handoff](handoff.md)
+[Intent](intent.md) · [Plan](plan.md) · [Validation](validation.md) · [UX design](ux_design.md) · [Build spec](build.spec.md) · [Handoff](handoff.md)
 {Keep only the links to documents that exist.}
 
 ## Handoff note
@@ -151,12 +151,12 @@ git: { branch: {branch}, base: {commit}, head: {commit} }     # omit when no git
 ## Approvals
 | Gate | Artifact (revision) | Decision | By | At | Notes |
 |---|---|---|---|---|---|
-{Gate: G1–G4, a profile's gate, or `OP` (an operation: write the exact action and its target in the artifact column). Decision: pending | approved | rejected | auto-approved | reverted. An `OP` row is never `auto-approved`.}
+{Gate: G1–G4, a profile's gate, `BS` (build-spec review, only when `build.spec.md` → `review: required`), or `OP` (an operation: write the exact action and its target in the artifact column). Decision: pending | approved | rejected | auto-approved | reverted. An `OP` row is never `auto-approved`.}
 
 ## Progress
 | Work item | Plan rev | State | Owner | Files | Evidence |
 |---|---|---|---|---|---|
-{State: todo | doing | done | blocked. One row per plan work item, in plan order. Evidence: run ID and, when committed, the commit.}
+{State: todo | doing | done | blocked. One row per plan work item, in plan order. Evidence: run ID and, when committed, the commit. Owner: the agent building it — a helper when work items run in parallel.}
 
 ## Blockers
 | ID | At | Step | Problem (redacted excerpt) | Attempts | Status | Next action |
@@ -304,7 +304,7 @@ generated: { by: {actor}, at: {timestamp} }
 ## 8. Work items (required)
 | ID | Task | Files | Depends on | Covers |
 |---|---|---|---|---|
-{Remaining work only, each small enough to build and check on its own. Covers: AC / R IDs, or `enabling`. Work items with no dependency between them and no shared file may run in parallel.}
+{Remaining work only, each small enough to build and check on its own. Covers: AC / R IDs, or `enabling`. Work items with no dependency between them and no shared file may run in parallel, as section 11 assigns them.}
 
 ## 9. Risks and rollback (full)
 {What could go wrong, how it would be noticed, and how to undo the change.}
@@ -313,6 +313,23 @@ generated: { by: {actor}, at: {timestamp} }
 | ID | Rule | Source |
 |---|---|---|
 {Source: architecture conformance rule C{n} | added by W{n} (a rule a work item of this plan adds to `architecture.md`) | skill guardrail.}
+
+## 11. Orchestration (optional)
+- **Mode**: {sequential | parallel} — {why; `n/a` (or no section) means the lead builds every work item, one at a time}
+
+| Work item | Wave | Built by | Unit type | Tier | Agent |
+|---|---|---|---|---|---|
+{One row per work item. Wave: work items of one wave share no file and do not depend on one another. Built by: `lead`, a profile, or `ad hoc`. Unit type: from the profile's catalog, or `none`. Tier: small | medium. Agent: an existing agent's name, or `ad hoc`. A `lead` row has `—` in Unit type, Tier, and Agent.}
+
+### W{n} brief
+- **Expertise**: {one line, only when Built by is `ad hoc`}
+- **Read**: {paths it may read besides its Files}
+- **Contracts**: {interfaces, schemas, or data shapes it uses or provides, from the Module map and Interfaces and data}
+- **Fakes**: {each dependency outside its Files → its fake and path}
+- **Verify**: {at most 3 local steps → expected result}
+- **Revert**: {anything beyond reverting its change set, or `none`}
+- **Docs**: {where its unit doc goes}
+{One brief per work item a helper builds. Goal, Files, Depends on, and Covers come from its Work items row.}
 ```
 
 ## `validation.md`
@@ -405,6 +422,92 @@ generated: { by: {actor}, at: {timestamp} }
 | Round | At | Feedback | Classification | Action |
 |---|---|---|---|---|
 {Classification: design revision | conflicts with intent/plan (→ revert).}
+```
+
+## `build.spec.md`
+
+The building role's working spec of how the approved plan is realised on this platform, under the contract's **Build spec** rule; set to `stable` (with `verified`) at close. A profile for a stack may add sections after these.
+
+```markdown
+---
+type: Task Build Spec
+title: "{task_id} build spec"
+description: {One sentence: how the plan is realised on this platform.}
+status: draft
+revision: 1
+plan_revision: {n}
+review: auto               # auto | required — see the contract's Approvals → Build-spec review
+generated: { by: {actor}, at: {timestamp} }
+---
+# {Feature or task title} — build spec
+
+## Revisions
+| Rev | At | By | Sections | Change | Trigger |
+|---|---|---|---|---|---|
+{Rows start with the first review request: from then on, an edit that changes what a reviewed entry says is built adds a row and raises the revision (contract → *Build-spec review* → *Revisions*). With `review: auto`, edits raise nothing.}
+
+## 1. Platform (required)
+- **Stack and runtime**: {language, framework, targets, minimum versions}
+- **Platform specifics**: {lifecycle, threading, permissions, storage, configuration, build settings this task relies on — or `n/a`}
+
+## 2. Flow (full)
+{The runtime flow this task adds or changes, as a text diagram in a fenced block (a sequence or flow diagram) naming the components in section 4: entry point, calls, data, and failure paths.}
+
+## 3. Frameworks and libraries (required)
+| Name | Kind | Version | Used for | Used in | Source |
+|---|---|---|---|---|---|
+{Kind: system | third-party | internal. Version: as read from the repository, never from memory. Every third-party entry is listed in `plan.md` → `Cross-cutting` → `Third-party dependencies`. Source: plan D{n} | architecture.md | repo:<path>.}
+
+## 4. Components (required)
+| Component | Path | Action | Work item | Intent | Reasoning |
+|---|---|---|---|---|---|
+{One row per file, type, or public symbol the build creates or modifies. Action: create | modify. Every path has a `plan.md` → `Module map` row. Intent: what it does for this task. Reasoning: why it has this shape, with a link to the `Decisions` row when there is one.}
+
+## 5. Notes (optional)
+{Dated working notes and open points. A note settling a choice a maintainer would ask "why?" about becomes a `plan.md` → `Decisions` row (or a revert); one outside the plan, a `status.md` → `Follow-ups` bullet.}
+```
+
+## `W{n}.spec.md`
+
+A helper's spec and report for one work item built in parallel (the contract's *Session continuity* → *Parallel work*). Only that helper writes it, until it sets `status: stable`; the lead merges it and sets it to `deprecated` with `merged`. It never changes `build.spec.md` directly.
+
+```markdown
+---
+type: Task Sub-task Spec
+title: "{task_id} W{n} sub-task spec"
+description: {One sentence: what this work item builds and where it stands.}
+status: draft              # draft while the helper works; stable when it stops, finished or not
+work_item: W{n}
+helper: {actor}
+profile: {profile, or ad hoc}  # from plan.md → Orchestration, when it has one
+build_spec_revision: {n}   # the build.spec.md revision the helper started from
+generated: { by: {actor}, at: {timestamp} }
+---
+# {task_id} W{n} — sub-task spec
+
+## 1. Components (required)
+| Component | Path | Action | Intent | Reasoning |
+|---|---|---|---|---|
+{This work item's rows in `build.spec.md` → Components, as they should now read. Refinements only: a new or removed component, or a changed path or action, is a proposed change.}
+
+## 2. Proposed changes (optional)
+| Section | Change | Why |
+|---|---|---|
+{Anything needed in Platform, Flow, or Frameworks and libraries, or a new component or path. Writing a row means stopping the work item until the lead merges it.}
+
+## 3. Decisions proposed (optional)
+| Decision | Reason | Rejected alternative |
+|---|---|---|
+
+## 4. Validation (required)
+- **Cases**: {V IDs written or changed, with their files}
+- **Verify**: {each brief Verify step → its output, or `not run` with the reason; `n/a` without a brief}
+| Local run | At | Commit | Command (summary) | Passed | Failed | Skipped | Notes |
+|---|---|---|---|---|---|---|---|
+{Local run: r1, r2, … — the lead assigns the `RUN` IDs at merge.}
+
+## 5. Blockers, follow-ups, notes (optional)
+{Each line marked `blocker`, `follow-up`, or `note`; a question for the human is a blocker.}
 ```
 
 ## `handoff.md`

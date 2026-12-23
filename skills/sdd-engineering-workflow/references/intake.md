@@ -1,6 +1,6 @@
 # Intake and interview
 
-How to turn what the human gives you into a task and a valid `intent.md` (SKILL.md → *Intake and intent*).
+How to turn what the human gives you into a task and a valid `intent.md` (SKILL.md → *Intake and intent*). Read the section you need.
 
 ## Index
 [Input kinds](#input-kinds) · [Bug or change?](#bug-or-change) · [Feature and name](#feature-and-name) · [Sizing and splitting](#sizing-and-splitting) · [Statement forms](#statement-forms) · [Interview](#interview) · [Code without a spec](#code-without-a-spec)
@@ -31,14 +31,14 @@ A message that mixes kinds (a bug and a new capability) becomes one task per kin
 
 ## Sizing and splitting
 
-One task is one increment a person can review in one sitting. Propose a split, in dependency order, when any holds:
+One task is one increment a person can review in one sitting. Propose a split, in dependency order, when any of these holds:
 - it would create more than one feature;
 - it has more than 7 `must` requirements, not counting those that only say how invalid input or a failure is handled, or would need more than 10 work items;
 - it mixes a behaviour change with a `technical` restructuring of the same code (restructure first, then change).
 
-Record the tasks not started as `Out of scope` items naming the follow-up task.
+Check again after each interview round (answers can add requirements) and when the plan's work items are written. Record the tasks not started as `Out of scope` items naming the follow-up task.
 
-**A whole application** — a request for an app, a site, or a product with several features at once — is never one task. When an application-level profile is available (contract → **Profiles**), hand the request to it before opening any task: it records the application's intent and a backlog, and opens one task per backlog item. Without one, propose the split above and get the order approved at G1.
+**A whole application** — an app, a site, or a product with several features at once — is never one task. When an application-level profile is available (contract → **Profiles**), hand the request to it before opening any task: it records the application's intent and a backlog and opens one task per backlog item. Without one, propose the split above and get the order approved at G1.
 
 ## Statement forms
 

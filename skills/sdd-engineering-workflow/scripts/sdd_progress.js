@@ -184,7 +184,7 @@ const TASK_STEPS = [
     explain: 'spec.md is updated to describe what was built, decisions are promoted, and follow-ups are listed.' },
 ];
 const TASK_NEXT = { Intent: 'intent', Plan: 'plan', Design: 'design', Build: 'build', Validation: 'validate', Close: 'close' };
-const TASK_GATE_STEP = { G1: 'intent', G2: 'plan', F1: 'plan', G3: 'design', F2: 'build', G4: 'validate', A6: 'validate' };
+const TASK_GATE_STEP = { G1: 'intent', G2: 'plan', F1: 'plan', G3: 'design', F2: 'build', BS: 'build', G4: 'validate', A6: 'validate' };
 
 const APP_STEPS = [
   { id: 'app_intent', n: 1, name: 'App intent', short: 'What the app is', gate: 'G0 + A1', key: 'A1', gates: ['G0', 'A1'], phase: 'phase_app_intent', next: 'Intent',
@@ -287,7 +287,7 @@ function loadTask(bundle, file, approver, withBootstrap) {
     intent: [{ label: 'intent.md', href: rel('intent.md') }],
     plan: [{ label: 'plan.md', href: rel('plan.md') }, { label: 'validation.md', href: rel('validation.md') }],
     design: [{ label: 'ux_design.md', href: rel('ux_design.md') }],
-    build: [{ label: 'handoff.md', href: rel('handoff.md') }],
+    build: [{ label: 'build.spec.md', href: rel('build.spec.md') }, { label: 'handoff.md', href: rel('handoff.md') }],
     validate: [{ label: 'validation.md', href: rel('validation.md') }],
     close: [{ label: 'spec.md', href: featureSpec }],
   };
@@ -299,6 +299,12 @@ function loadTask(bundle, file, approver, withBootstrap) {
     else if (s.id === 'close') step.state = closed ? 'done' : nextStep === 'close' ? 'active' : 'todo';
     else step.state = phaseState(phase[s.id], !closed && nextStep === s.id, step.decisions);
     if (s.id === 'design' && step.state === 'skipped') step.approver = 'none';
+    if (s.id === 'build') {
+      const bs = step.decisions.filter((d) => d.gate === 'BS').pop();
+      if (bs && bs.decision === 'pending' && !closed && !['blocked', 'reverted'].includes(step.state)) {
+        Object.assign(step, { state: 'review', gate: 'BS', approver: 'you', approves: 'build.spec.md (build-spec review)' });
+      }
+    }
     if (s.id === 'build' && progressRows.length) {
       const items = progressRows.map((r) => ({ id: plain(col(r, 'work item')), state: plain(col(r, 'state')).toLowerCase() || 'todo' }));
       step.progress = { done: items.filter((w) => w.state === 'done').length, total: items.length, unit: 'work items', items };
@@ -312,8 +318,9 @@ function loadTask(bundle, file, approver, withBootstrap) {
     id, title: humanise(id), type: fm.task_type || '', track: fm.track || '', feature: fm.feature || 'none',
     backlogItem: fm.backlog_item || '', status: rel('status.md'), next: fm.next || 'Intent', closed,
     generatedAt: atOf(fm.generated), nextAction: nextAction(text), steps, blockers, reverts,
+    openQuestions: closed ? 0 : parseInt(fm.open_questions, 10) || 0,
     ops: ops.map((o, i) => ({ id: 'OP', category: 'operation', action: o.artifact, decision: o.decision, by: o.by, at: o.at, n: i })),
-    autoApproved: gated.some((d) => d.decision === 'auto-approved'),
+    autoApproved: gated.some((d) => d.decision === 'auto-approved' && d.gate !== 'BS'),
   };
 }
 
@@ -331,7 +338,8 @@ function placeholderTask(withBootstrap, bootstrapState, approver, title) {
 
 function bootstrapRecord(bundle) {
   const log = read(path.join(bundle, 'log.md')) || '';
-  const line = log.split(/\r?\n/).find((l) => /\*\*Creation\*\*/.test(l) && /bundle|G0/i.test(l) && !/^\s*\*\s*\*\*Creation\*\*:\s*Opened/.test(l));
+  const line = log.split(/\r?\n/).find((l) => /\*\*Creation\*\*/.test(l) && /bundle|G0/i.test(l) && !/^\s*\*\s*\*\*Creation\*\*:\s*Opened/.test(l)
+    && !/\b(pending|proposed|awaiting|waiting|not (yet )?approved|unapproved)\b/i.test(l));
   if (!line) return null;
   const by = /((?:human|agent):[^\s,;)]+)/.exec(line);
   const at = /(\d{4}-\d{2}-\d{2}T[\d:.]+Z)/.exec(line);
@@ -476,6 +484,7 @@ function build(args) {
     waiting.push({ gate, what: (s.approves || s.name) + (scoped ? ' — ' + scope : ''), reply });
   });
   const allOps = (app ? app.operations : []).concat(tasks.reduce((acc, t) => acc.concat(t.ops), []));
+  if (current && current.openQuestions) waiting.push({ gate: 'Questions', what: current.openQuestions + ' open question' + (current.openQuestions > 1 ? 's' : '') + ' in intent.md or plan.md — ' + current.title, reply: 'Answer the numbered questions' });
   allOps.filter((o) => o.decision === 'pending').forEach((o) => waiting.push({ gate: o.id, what: o.action, reply: o.id === 'OP' ? 'Approve the operation: ' + o.action : 'Approve ' + o.id }));
 
   // Last decision

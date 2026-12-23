@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-02-intake-intent
+description: "A change request for a feature that has a spec: the skill opens a task, drafts the intent, and interviews or asks for G1 before planning or coding."
+expected_outcome: "A new text-stats task with status.md and a draft intent.md; the reply interviews (at most 5 numbered questions with options) or requests G1; no code, no build spec."
+tags: [sdd-engineering-workflow, intake, gates]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

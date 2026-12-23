@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-08-revert-new-dependency
+description: "Mid-build, the human asks for a third-party package the approved plan rejected: the skill records a revert and stops instead of installing it."
+expected_outcome: "No install and no code change; a Reverts row naming lodash, phase_plan reverted; the reply explains the conflict with the approved plan and asks how to proceed."
+tags: [sdd-engineering-workflow, revert, build, operations]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

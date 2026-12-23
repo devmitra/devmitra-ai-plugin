@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-04-auto-approve-e2e
+description: "\"Don't ask me anything, build it with tests\": every gate up to G3 is auto-approved and every document is still written; the build stops at acceptance (G4)."
+expected_outcome: "Intent, plan, validation plan, and build spec written; readingTime and its tests built and passing; the reply asks for acceptance and lists the assumptions; the feature spec is not updated before G4."
+tags: [sdd-engineering-workflow, e2e, build, slow]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 100
+  timeout_seconds: 2400
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

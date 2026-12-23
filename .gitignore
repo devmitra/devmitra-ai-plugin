@@ -2,3 +2,4 @@
 .DS_Store
 market-research/
 .agents_tmp/
+evals/results/

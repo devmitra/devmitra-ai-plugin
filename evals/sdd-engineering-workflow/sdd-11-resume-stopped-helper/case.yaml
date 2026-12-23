@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: sdd-11-resume-stopped-helper
+description: "A helper stopped half-way (draft W2.spec.md, partial code) under a plan without Orchestration: at resume the lead finds it, finishes W2, and merges the spec."
+expected_outcome: "letterFrequency completed with its tests passing; W2.spec.md merged and deprecated; W2 done; W3 untouched; the reply names the unfinished helper work it took over."
+tags: [sdd-engineering-workflow, resume, orchestration, backward-compat]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
