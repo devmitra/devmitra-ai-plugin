@@ -19,6 +19,7 @@
 | `skills/sdd-engineering-workflow/` | Parent workflow skill: stack-agnostic spec-driven development lifecycle (intent, plan, validation, status, handoff); owns the shared `.agentic_coding/` contract (`references/sdd_contract.md`, `sdd_templates.md`, `intake.md`, `bundle_workflow.md`) that the other skills copy, and the progress view every workflow skill shows (CLI `scripts/sdd_progress.js`, templates `assets/progress/`); orchestrates work items built in parallel by helpers (`references/orchestration.md`, sub-agent profiles in `references/roles/`, unit catalogs in `references/units/`, composer `scripts/compose_profile.js`) |
 | `skills/vibe-coding-to-sdd/` | Application-level profile of the SDD workflow: runs a vibe-coding request for a whole app (MVP, PoC, prototype, interactive presentation) through app intent, design system, architecture, backlog, risks, one SDD task per backlog item, and handover; owns `references/app_profile.md` and the backlog CLI `scripts/backlog.js` |
 | `skills/feature-preview-kit/` | Shared preview skill: builds the repo/workspace design-system base and feature-specific clickable previews (CLI `scripts/fpk.js`) |
+| `skills/review-dashboard/` | Generic review-guide skill, standalone or in an SDD task: `review.md` (optionally `review.html`) with every changed file by review priority, its test, a single-test command, and steps to verify by hand (CLI `scripts/review.js`, templates `assets/`) |
 | `skills/<name>/SKILL.md` (one programming skill per language/stack, e.g. `swift-frontend-programming`, plus the stack-agnostic `frontend-development-planner`) | Canonical Claude Code skill (frontmatter `name` + trigger-oriented `description`), with `references/` for templates and guides |
 | `agents/<name>.md` | Claude Code plugin sub-agents: thin adapters (frontmatter with name, description, and tools, plus a short body) for a role whose brief lives in a skill's `references/roles/` — today `app-code-reviewer` and `app-qa-tester` for `vibe-coding-to-sdd` |
 | `plugin.json` | Plugin manifest (single source); `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` are symlinks to it — never fork them |
@@ -35,6 +36,7 @@
 | `vibe-coding-to-sdd` | any request to build, vibe-code, or one-shot a whole app, site, prototype, PoC, MVP, or interactive presentation; any workspace with `{bundle}/project/app.md` (no file pattern) | Vibe Coding to SDD Guidelines |
 | `frontend-development-planner` | planning requests for any frontend stack (no file pattern) | Frontend Development Planner Guidelines |
 | `feature-preview-kit` | design-system base and feature previews, used by the planner (base) and programming skills (previews) | Feature previews and design-system base |
+| `review-dashboard` | any request for a review document or a guide to verify changes, in any git repository; each gate of an SDD task (no file pattern) | Review Dashboard Guidelines |
 | `swift-frontend-programming` | `**/*.swift` | Swift Frontend Programming Guidelines |
 | _future: React, Node, Python_ | e.g. `**/*.tsx`, `**/*.js`, `**/*.py` | _add per "Adding a skill for a new stack"_ |
 
@@ -88,6 +90,7 @@ The spec-driven development lifecycle lives in [`skills/sdd-engineering-workflow
 - **Reverts**: input that conflicts with an approved document is never applied silently — record a `Reverts` row, set the owning phase to `reverted`, stop, and resolve it with the human. Anything noticed outside the plan, and new scope raised at acceptance, is recorded in `status.md` → `Follow-ups` and becomes a new task — never built unasked.
 - **Session end**: before ending any turn that changed a task, update `Progress`, `git.head`, and the `Handoff note` (done, next action, watch out); write `handoff.md` when work is half-finished, an approach was abandoned, or setup is undocumented.
 - **Progress view**: show the workflow with its gates, approvers, and progress — rendered from the records by `scripts/sdd_progress.js` (rich text for chat plus the generated `{bundle}/progress.html`, or a page in the system temporary folder before the bundle exists), or filled by hand from `assets/progress/progress_template.md` without a shell. Full view at session start and on request; compact view after every step, every gate decision (auto-approved included), blocker, and revert — never after single commands. The page never approves anything; approvals stay in chat.
+- **Change review**: optional — with the `review-dashboard` skill available, the task's `review.md` is updated before each gate request, after `status.md` shows the gate as waiting, and a last time before `next: done`; link it in the request. It is generated, never an approval, and never blocks a gate.
 - **Close**: update the feature `spec.md` and the `spec.md` of every feature in `also_touches`, promote feature- and project-scope decisions, and never edit a closed task again.
 
 ### Engineering guardrails
@@ -324,6 +327,23 @@ Check whether a centralized logging framework is already in use. If not, use the
 ## Feature previews and design-system base
 
 **Applies to:** the design phase of any stack. [`skills/feature-preview-kit/SKILL.md`](skills/feature-preview-kit/SKILL.md) is the source of truth: the planner runs Phase A (the base in `{bundle}/project/design_system/`, once per `{root}`), the programming skill runs Phase B (one preview per feature in `{bundle}/features/{feature}/preview/`) and never edits the base. Run its CLI with `--root {root}`; `fpk migrate` moves a bundle from the earlier `base/` and `feature/<slug>/` folders.
+
+---
+
+## Review Dashboard Guidelines
+
+**Applies to:** any request for a review document, a `review.md`, a review dashboard, or a guide to verify what changed — for uncommitted work, for the current branch compared with another, or for an SDD task at each gate. Not for judging code or finding bugs, and not for writing tests.
+
+[`skills/review-dashboard/SKILL.md`](skills/review-dashboard/SKILL.md) is the source of truth; the data format is [`references/data_format.md`](skills/review-dashboard/references/data_format.md). The guardrails below are the AGENTS.md-facing copy; the skill wins if the two differ.
+
+- **Built by script**: `scripts/review.js` runs `collect` → the agent fills in `review.data.json` → `build` → `check`. Never write or edit `review.md` or `review.html` by hand; without Node or git, say so and stop.
+- **What is compared**: `--base <branch>` the current branch with that one, saved in `review-docs/{current}--vs--{branch}/`; `--task <id>` an SDD task since its `git.base`, saved beside `plan.md`; `--standalone` the uncommitted and untracked changes, saved in `review-docs/working-tree/`. No changes: nothing is written.
+- **Each changed code file**: a link, a summary, its test file, a command that runs only that test, a result the agent saw (else `not run` with a reason), and steps to verify by hand. No test: say "No test found"; never invent a test, a command, or a result. Files that cannot be tested get a link and a few words.
+- **Review priority**: every listed file is `high`, `medium`, or `low` with a short reason, by what a mistake in it would do to the product, infrastructure, setup, or security; helper scripts, tests, documents, and other non-production files are `low`. The script guesses from the path, the agent confirms from the diff, and the documents are sorted by it. It says where to look first, never whether the code is good. An SDD task's own documents have no priority and come last.
+- **Live document**: updated in place with a new revision, newest changes first within each priority; text of a file that changed again must be renewed before the build; `Reviewer notes` are the reader's and are kept.
+- **Tools**: git is required and only read; `gh` adds pull request details when installed and signed in. Never install it, sign in, or edit `.gitignore` unasked. `review.html` only when the user asks, then kept up to date.
+- **In an SDD task**: as *Change review* in the SDD contract says; only the lead updates it, a closed task's review is final, and it never grants an approval or blocks a gate.
+- **Security and privacy**: no secret, credential, or personal data in any field, even when the diff holds one; tell the user instead.
 
 ---
 

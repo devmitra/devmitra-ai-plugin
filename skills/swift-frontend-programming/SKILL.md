@@ -38,7 +38,7 @@ Terms are defined in the contract's **Terms** and the profile's **Terms**. "Feat
 
 Do not move past a gate without explicit user approval, unless the user explicitly says to proceed without asking (e.g., "auto-approve", "don't ask"). Record every gate decision in `status.md` → `Approvals`.
 - Gates: **F2** project setup that creates or changes project structure (step 2); **G3** `ux_design.md` and the feature preview built on the locked design-system base (step 3); **G4** user verification of the built feature (step 5).
-- A **gate request** is one message with the gate, links to the documents and their revisions, a summary of at most 10 lines, what changed since the last revision, and a closing question that names the gate ("Approve G3, or tell me what to change?").
+- A **gate request** is one message with the gate, links to the documents and their revisions, a summary of at most 10 lines, what changed since the last revision, and a closing question that names the gate ("Approve G3, or tell me what to change?"). With the `review-dashboard` skill available, update the task's `review.md` first and link it (contract → **Approvals** → *Change review*).
 - A needed third-party dependency, file, or behaviour that the approved plan does not contain is a plan conflict, not a gate: revert to planning.
 - Non-interactive session and auto-approve: follow the contract's **Approvals** (pending row, phase `in_review`, end the turn). Do not assume and continue.
 - Never invent external references (URLs, video/document IDs, API endpoints, package names). Ask the user, or use clearly marked placeholders.
@@ -260,7 +260,7 @@ Record every build, lint, test, tooling, or environment failure that is not fixe
 1. Update the feature's `spec.md` as the contract's task-type table says (create it for a `create` task), with the profile's `Feature model` and `Preview` sections and, under `Interfaces and data`, the integration notes (what the host app must inject and where to wire the feature). Link each acceptance criterion to the case that proves it and add this task to `Source tasks`.
 2. If a design was approved, write or merge the feature's as-built `ux_design.md`; the preview in `{bundle}/features/{feature}/preview/` is the living prototype.
 3. Promote decisions: scope `feature` → `spec.md` → `Decisions`; scope `project` → `project/decisions.md`.
-4. In `status.md`: rewrite the `Handoff note` as Delivered / Verified / Follow-ups, set `next: done` and `claim: none`. Set a remaining `handoff.md` to `deprecated`.
+4. Update `review.md` a last time when the task has one. Then in `status.md`: rewrite the `Handoff note` as Delivered / Verified / Follow-ups, set `next: done` and `claim: none`. Set a remaining `handoff.md` to `deprecated`.
 5. Update the feature `index.md` (move the task to `Closed tasks`, list new documents) and add a `**Completion**` entry to its `log.md`.
 6. Run the contract's **Close checklist**. Do not edit the task directory afterwards; a new request starts a new task via `frontend-development-planner`.
 7. Finish by giving the user clickable links to `status.md`, `validation.md`, and `spec.md`, and a three-line summary (what was built, test result, verification result).

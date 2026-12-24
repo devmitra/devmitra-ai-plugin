@@ -1,8 +1,8 @@
 {
   "name": "devmitra-ai-plugin",
   "displayName": "DevMitra AI Plugin",
-  "description": "DevMitra AI plugin: programmer guideline skills for AI coding agents: a stack-agnostic spec-driven development (SDD) workflow, a vibe-coding-to-SDD workflow for whole applications, a frontend development planner, Swift/iOS frontend development, and a feature preview kit for design-system bases and clickable previews.",
-  "version": "0.12.0",
+  "description": "DevMitra AI plugin: programmer guideline skills for AI coding agents: a stack-agnostic spec-driven development (SDD) workflow, a vibe-coding-to-SDD workflow for whole applications, a frontend development planner, Swift/iOS frontend development, a feature preview kit for design-system bases and clickable previews, and a review dashboard that guides a person through verifying changes.",
+  "version": "0.13.0",
   "author": {
     "name": "Pushan Mitra",
     "email": "mitra.pushan@gmail.com"

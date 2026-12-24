@@ -139,7 +139,7 @@ git: { branch: {branch}, base: {commit}, head: {commit} }     # omit when no git
 ---
 # {task_id} — status
 
-[Intent](intent.md) · [Plan](plan.md) · [Validation](validation.md) · [UX design](ux_design.md) · [Build spec](build.spec.md) · [Handoff](handoff.md)
+[Intent](intent.md) · [Plan](plan.md) · [Validation](validation.md) · [UX design](ux_design.md) · [Build spec](build.spec.md) · [Handoff](handoff.md) · [Review](review.md)
 {Keep only the links to documents that exist.}
 
 ## Handoff note
