@@ -5,3 +5,4 @@ One eval set per skill, under `evals/{skill_name}/`, for `claude plugin eval`. T
 | Set | Cases | How to run |
 |---|---|---|
 | [`sdd-engineering-workflow`](sdd-engineering-workflow/README.md) | 13 | see its README |
+| [`review-dashboard`](review-dashboard/README.md) | 4 | see its README |

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: rd-01-uncommitted
+description: "A review document is asked for with nothing else said: the uncommitted and untracked changes are covered."
+expected_outcome: "review.md in review-docs/working-tree with both code files, the single-test command and a seen result, the missing test reported, and no HTML page."
+tags: [review-dashboard]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

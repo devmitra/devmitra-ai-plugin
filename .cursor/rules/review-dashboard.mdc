@@ -1,0 +1,15 @@
+---
+description: Build review.md (optionally review.html) that helps a person verify changed files — links, summaries, test files, single-test commands, manual steps — with review-dashboard. Use for a review document of uncommitted work, a branch comparison, or an SDD task at each gate; not for judging code.
+alwaysApply: false
+---
+
+# Review Dashboard
+
+Follow `skills/review-dashboard/SKILL.md` exactly; it is the source of truth.
+
+- The script collects the facts and builds the documents: `collect`, fill in `review.data.json`, `build`, `check`. Never write or edit `review.md` or `review.html` by hand.
+- Same option for every command: `--base <branch>` for a branch comparison, `--task <id>` for an SDD task (saved beside `plan.md`), `--standalone` for uncommitted changes (saved in `review-docs/`).
+- git is required; `gh` adds pull request details only when available. Never install it, sign in, or edit `.gitignore` unasked.
+- Every changed code file has a summary, its test file with a command that runs only that test, a result you saw, and steps to verify by hand. No test: say so; never invent one.
+- Every file has a review `priority` (`high`, `medium`, `low`) and a short reason, by its impact on the product, infrastructure, setup, and security; helper, test, document, and other non-production files are `low`. Confirm the script's guess from the diff; the documents are sorted by it.
+- `--html` only when the user asks. In an SDD task, update it before each gate request and before close; it never grants an approval and never blocks the workflow.

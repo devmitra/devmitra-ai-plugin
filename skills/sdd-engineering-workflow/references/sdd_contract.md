@@ -47,6 +47,7 @@ Data model and rules of the `{bundle_dir}` knowledge bundle (default `.agentic_c
 | task `intent.md` / `plan.md` / `validation.md` | `Task Intent` / `Task Plan` / `Task Validation` |
 | task `ux_design.md` / `handoff.md` | `Task UX Design` / `Task Handoff` |
 | task `build.spec.md` / `W{n}.spec.md` | `Task Build Spec` / `Task Sub-task Spec` |
+| task `review.md` | `Task Review` |
 
 Templates for every document: [`sdd_templates.md`](sdd_templates.md).
 
@@ -76,6 +77,7 @@ Templates for every document: [`sdd_templates.md`](sdd_templates.md).
           build.spec.md       # building role's working spec: platform, flow, frameworks, components
           W{n}.spec.md        # optional: a helper's spec and report for one work item built in parallel
           handoff.md          # optional: see Session continuity
+          review.md           # optional, generated: the changed files and how to verify each one
   tasks/
     {task_id}/                # same files; a task that no single feature owns
 ```
@@ -115,6 +117,7 @@ If an index is missing or does not list an existing document, fix it before cont
 | `W{n}.spec.md` | the helper the work item is assigned to; the lead only marks it merged | Build phase, only when work items are built in parallel |
 | `status.md` | planning creates it and owns `task_type`, `track`, `feature`, the revision fields, `phase_intent`, `phase_plan`; building owns the rest, and may set `phase_intent` / `phase_plan` to `reverted` only | every phase |
 | `handoff.md` | the role ending the session | session end |
+| `review.md` and the files generated with it | the role sending the gate request (the lead, when work items run in parallel), only with the skill that generates it | each gate; close |
 | `spec.md`, feature `ux_design.md` | building | task close only |
 | product source and tests | building | Build phase |
 
@@ -146,6 +149,7 @@ If an index is missing or does not list an existing document, fix it before cont
 - **Non-interactive session** (the human cannot be asked): add a `pending` row, set the phase to `in_review`, write the `Handoff note`, and end the turn. Never assume an answer.
 - **Auto-approve** — only when the human explicitly says to proceed without asking (for one gate or all): decision `auto-approved`, by the agent actor, notes quoting the instruction; every choice the human would have made goes in `status.md` → `Assumptions`; the phase is set to `approved`. The documents are still written in full: **a gate can be waived, a record cannot**. It covers G4 only when the instruction names acceptance and no `manual` case lacks a result.
 - **Scope of auto-approve**: it waives gates only — the approval of documents and of the code built from them — never an operation (below). It holds for the task it was given in, and for another task or a later session only when the bundle records it: an `**Update**` entry in the bundle `log.md` quoting the instruction with its actor and time, or the project document a profile defines for it. With no such record, ask again.
+- **Change review** (`review.md`) — optional: a generated guide that lets the human open and verify each changed file. When a skill that generates it is available, the role sending a gate request brings it up to date first — after `status.md` shows the gate as waiting (phase, `pending` row, `Handoff note`) — and links it in the request; an auto-approved gate updates it too, once its row is recorded. The last update is at close, before `next: done`. It is a view of the records and the repository: never written by hand, never an approval, and no gate or check depends on it. When it cannot be generated, say so in one line and go on.
 - **Build-spec review** (`BS`) — optional, not a gate. With `build.spec.md` → `review: auto` (the default) there is no request, no `Approvals` row, and the build goes on.
   - *Required*: `review` becomes `required` when the human asks to review the build spec, at any time, or agrees to the building role's proposal. The building role proposes it, in one question before the first work item concerned, when the task handles sign-in, payments, or personal or security-sensitive data, changes or migrates stored data, or changes an interface other systems call. The proposal is a `BS` row `pending`, note `proposed`; agreed, it stays `pending` as the review request. Declined, or unanswerable in a non-interactive session: a `BS` row `auto-approved` by the agent actor quoting the answer (or `no answer`, with an `Assumptions` bullet), and `review` stays `auto`. A reply to an open `BS` row that only says to auto-approve or go on ("auto approve", "just continue") answers that row the same way and no other gate, unless the human names the gates or says all.
   - *Review*: with `review: required`, the document has an entry for every work item before the request, which takes the form of a gate request; no product code is written for a work item until its entries, as they now read, are in a revision whose `BS` row is `approved` or `auto-approved`. While the human cannot be asked, the row stays `pending` and the turn ends.

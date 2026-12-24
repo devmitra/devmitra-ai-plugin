@@ -51,6 +51,7 @@ Do not move past a gate without explicit user approval, unless the user explicit
 - Gates: **G0** bundle location, commit or gitignore, architecture document, agent-instruction pointer (step 1.1); **F1** UX design specification, design-system base, and UI architecture pattern (steps 1.2–1.3); **G1** feature, task type, track, and intent (step 2); **G2** plan, validation plan, the design-phase decision, and any new third-party dependency (step 5).
 - G0 and F1 may be one review; G0 may be batched with G1; on the `lite` and `express` tracks G1 and G2 are one review.
 - **Asking**: plain chat text, in the interview form of [`references/intake.md`](references/intake.md) — at most 5 numbered questions a round, each with a reason and options, the recommended one first; if a question dialog holds fewer questions or options than a round, send the round in parts and keep the question numbers. A **gate request** is one message with the gate, links to the documents and their revisions, a summary of at most 10 lines, what changed since the last revision, and a closing question that names the gate ("Approve G2, or tell me what to change?").
+- **Gate request**: with the `review-dashboard` skill available, update the task's `review.md` before sending it and link it (contract → **Approvals** → *Change review*).
 - Non-interactive session and auto-approve: follow the contract's **Approvals**. Do not assume and continue.
 - Never invent external references (URLs, video/document IDs, API endpoints, package names). Ask the user, or use clearly marked placeholders.
 

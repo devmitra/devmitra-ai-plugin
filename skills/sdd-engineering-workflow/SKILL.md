@@ -8,7 +8,7 @@ description: Runs spec-driven development (SDD) for any software task with any c
 ## Purpose
 A spec-driven development lifecycle any agent, in any harness, can start, continue, and audit: the human and the agent co-develop the specifications, the agent builds from them, and the records stay with the code. This skill owns the workflow and its records; stack or domain skills add their guidelines on top ([Working with other skills](#working-with-other-skills)).
 
-**Output**: a task directory in `{bundle}/` (`status.md`, `intent.md`, `plan.md`, `validation.md`, `build.spec.md` from the build on, and when needed `ux_design.md`, `handoff.md`, `W{n}.spec.md`); the working code and tests; an updated feature `spec.md`, indexes, and logs.
+**Output**: a task directory in `{bundle}/` (`status.md`, `intent.md`, `plan.md`, `validation.md`, `build.spec.md` from the build on, and when needed `ux_design.md`, `handoff.md`, `W{n}.spec.md`, `review.md`); the working code and tests; an updated feature `spec.md`, indexes, and logs.
 
 ## References — load per step
 Follow each reference exactly, but load only what the step needs: read the contract and the templates by section — from the named heading to the next one — and a whole file only where the table names the file; read bundle documents in the contract's **Discovery** order, stopping once the step is covered.
@@ -44,7 +44,7 @@ Scripts (optional, each with a by-hand equivalent): [`scripts/sdd_progress.js`](
 ## Human-in-the-loop protocol
 - **Asking**: plain chat, as the interview in `intake.md` says — at most 5 numbered questions a round, each with a reason and options, the recommended one first. If your question dialog holds fewer, send the round in parts and keep the numbers.
 - **Always the human's decision**: scope and behaviour, a trade-off the software's user would notice, a new third-party dependency, anything hard to undo, every gate.
-- **Gate request** — one message: the gate and what is approved; links to the documents with their revisions; a summary of at most 10 lines; what changed since the last revision; and a closing question naming the gate ("Approve G2, or tell me what to change?") so a short reply is unambiguous.
+- **Gate request** — one message: the gate and what is approved; links to the documents with their revisions; a summary of at most 10 lines; what changed since the last revision; and a closing question naming the gate ("Approve G2, or tell me what to change?") so a short reply is unambiguous. With the `review-dashboard` skill available, update the task's `review.md` before sending it and link it (contract → **Approvals** → *Change review*).
 - **Recording, non-interactive sessions, auto-approve, operations**: as the contract's **Approvals** says; never assume an answer and continue. An operation (installing, updating, or removing software; setting up or changing an environment, account, or service; deleting what the task did not create; publishing; deploying) needs its own approval — no gate approval or auto-approve covers one.
 - Never invent external references (URLs, IDs, endpoints, ticket numbers, package names); ask, or use marked placeholders.
 
@@ -141,7 +141,7 @@ Only when `phase_design` is `pending`: write `ux_design.md` covering every view 
 ### 7. Close
 1. Update the feature's `spec.md` per the contract's task-type table (create it for `create`; `coverage: partial` for code that had no spec), linking each acceptance criterion to the case that proves it and adding this task to `Source tasks`. For each feature in `also_touches`: merge what this task changed in it into its `spec.md`, add this task to its `Source tasks`, and make sure its `index.md` links to the task. List each `Follow-ups` bullet that describes how the built feature behaves under `Known limitations`.
 2. Promote decisions — scope `feature` → `spec.md` → `Decisions`; scope `project` → `project/decisions.md` — each linking to its plan row.
-3. `status.md`: rewrite the `Handoff note` as Delivered / Verified / Follow-ups (every `Follow-ups` bullet); `next: done`, `claim: none`. `build.spec.md`, when present → `stable` with `verified` (by the human when a `BS` row approved it, else by you); every `W{n}.spec.md` merged and `deprecated`; a remaining `handoff.md` → `deprecated`.
+3. Update `review.md` a last time when the task has one. Then `status.md`: rewrite the `Handoff note` as Delivered / Verified / Follow-ups (every `Follow-ups` bullet); `next: done`, `claim: none`. `build.spec.md`, when present → `stable` with `verified` (by the human when a `BS` row approved it, else by you); every `W{n}.spec.md` merged and `deprecated`; a remaining `handoff.md` → `deprecated`.
 4. Move the task to `Closed tasks` in the feature `index.md` (or mark it `closed` in the bundle index); add a `**Completion**` log entry.
 5. Run the **Close checklist**; give the human links to `status.md`, `validation.md`, and `spec.md`, and three lines: what was built, the validation result, the follow-ups — each a candidate new task, never started unasked.
 
